@@ -1,4 +1,4 @@
-# Fitch Exam Prep — Library Scraper & Downloader
+# Fitch Exam Prep, Library Scraper & Downloader
 
 A set of Python scripts that log into [Fitch Exam Prep](https://portal.fitchexamprep.com), scrape the study library, and download all PDF notes and video lessons to your local machine in a clean, organised folder structure.
 
@@ -14,8 +14,8 @@ A set of Python scripts that log into [Fitch Exam Prep](https://portal.fitchexam
 - [Prerequisites](#prerequisites)
 - [Installation & Setup](#installation--setup)
 - [Usage](#usage)
-  - [Quick Start — PDFs only (two-step)](#quick-start--pdfs-only-two-step)
-  - [Quick Start — Videos (unified one-step)](#quick-start--videos-unified-one-step)
+  - [Quick Start, PDFs only (two-step)](#quick-start--pdfs-only-two-step)
+  - [Quick Start, Videos (unified one-step)](#quick-start--videos-unified-one-step)
   - [Command-line Options](#command-line-options)
 - [Resuming & Re-running](#resuming--re-running)
 - [Output Files](#output-files)
@@ -167,8 +167,8 @@ Listed in `requirements.txt`.
 
 **1. Clone or download the repository**
 ```bash
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/J-Thumi/FlitchLearningScraper
+cd FlitchLearningScraper
 ```
 
 **2. Create and activate a virtual environment (recommended)**
@@ -199,13 +199,13 @@ USERNAME = "YOUR_USERNAME"
 PASSWORD = "YOUR_PASSWORD"
 ```
 
-> **Security note:** Avoid committing credentials to version control. Consider using environment variables instead — see the [Developer Notes](#developer-notes) section for a pattern.
+> **Security note:** Avoid committing credentials to version control. Consider using environment variables instead, see the [Developer Notes](#developer-notes) section for a pattern.
 
 ---
 
 ## Usage
 
-### Quick Start — PDFs only (two-step)
+### Quick Start, PDFs only (two-step)
 
 **Step 1:** Scrape the library and generate the links file.
 ```bash
@@ -226,13 +226,13 @@ python3 download_pdf.py --json library_links.json --out my_downloads
 
 ---
 
-### Quick Start — Videos (unified one-step)
+### Quick Start, Videos (unified one-step)
 
 ```bash
 python3 scrape_and_download.py
 ```
 
-This opens a browser window, scrapes the library, then goes through every video sequentially — opening the player, capturing the CDN URL, and downloading the MP4 immediately. You will be prompted to choose a start position if a previous session was interrupted.
+This opens a browser window, scrapes the library, then goes through every video sequentially, opening the player, capturing the CDN URL, and downloading the MP4 immediately. You will be prompted to choose a start position if a previous session was interrupted.
 
 Custom output folder and retry count:
 ```bash
@@ -261,13 +261,13 @@ python3 scrape_and_download.py --out my_downloads --retry 3
 
 ## Resuming & Re-running
 
-All three scripts are **idempotent** — safe to re-run at any time.
+All three scripts are **idempotent**, safe to re-run at any time.
 
 - **`download_pdf.py`** skips any PDF file that already exists on disk.
 - **`scrape_and_download.py`** checks for the file on disk before clicking each video. It also asks you at startup where to resume:
-  - *From the beginning* — re-checks everything, skipping files already on disk.
-  - *From a specific video number* — useful if you know where it stopped.
-  - *From the first missing video* — automatically finds the first gap and starts there.
+  - *From the beginning*, re-checks everything, skipping files already on disk.
+  - *From a specific video number*, useful if you know where it stopped.
+  - *From the first missing video*, automatically finds the first gap and starts there.
 
 If the script is interrupted with `Ctrl-C`, progress is saved to `video_links.json` and you can re-run without losing completed downloads.
 
@@ -392,7 +392,7 @@ for chunk in tqdm(response.iter_content(chunk_size=CHUNK_SIZE), unit="KB"):
 
 ### Known Limitations
 
-- **Videos are streamed through Brightcove**, an authenticated CDN. The script captures the CDN URL at the moment the player loads — these URLs are time-limited, so the download must start immediately after capture. This is why `scrape_and_download.py` does not separate the scrape and download steps for videos the way the PDF pipeline does.
+- **Videos are streamed through Brightcove**, an authenticated CDN. The script captures the CDN URL at the moment the player loads, these URLs are time-limited, so the download must start immediately after capture. This is why `scrape_and_download.py` does not separate the scrape and download steps for videos the way the PDF pipeline does.
 - **Videos cannot be downloaded from `library_links.json` alone.** The JSON only stores the Brightcove `ref_id`, not a direct URL. Only `scrape_and_download.py` (which drives a live browser session) can resolve the actual stream URL.
 - **The script opens one video at a time.** Parallel downloading is not implemented, as simultaneous player sessions on the same account may cause issues.
 - **Portal DOM changes will break the scraper.** If Fitch updates their library page structure, the CSS selectors in `extract_library()` / `collect_video_metadata()` will need to be updated to match.
